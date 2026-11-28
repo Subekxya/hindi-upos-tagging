@@ -1,3 +1,4 @@
+
 # Python cache files
 __pycache__/
 *.py[cod]
@@ -11,11 +12,15 @@ ENV/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
+*.nbconvert.ipynb
 
 # macOS system files
 .DS_Store
 .AppleDouble
 .LSOverride
+
+# Windows system files
+Thumbs.db
 
 # IDE settings
 .vscode/
@@ -26,11 +31,13 @@ ENV/
 .env.*
 !.env.example
 
-# Training outputs and model checkpoints
+# Training outputs and experiment tracking
 checkpoints/
 runs/
 wandb/
 mlruns/
+tensorboard/
+events.out.tfevents.*
 
 # Model weights and large model files
 *.pt
@@ -39,6 +46,10 @@ mlruns/
 *.safetensors
 pytorch_model.bin
 
+# Hugging Face cache
+.cache/
+models--*/
+
 # Logs
 *.log
 
@@ -46,6 +57,14 @@ pytorch_model.bin
 *.tmp
 *.bak
 
-# Dataset files
-data/*.conllu
+# Python build files
+build/
+dist/
+*.egg-info/
+
+# CoNLL-U datasets
+*.conllu
+
+# Processed datasets
 data/processed/*.json
+models/

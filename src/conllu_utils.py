@@ -1,5 +1,5 @@
 from pathlib import Path
-
+import torch
 
 def read_conllu_sentences(file_path):
     """Read a CoNLL-U file into sentences of word dictionaries"""
@@ -88,3 +88,47 @@ def tokenize_and_align_labels(sentences, tokenizer, label2id, max_length=128):
     return {"input_ids": all_input_ids,
              "attention_mask": all_attention_masks,
              "labels": all_labels}
+
+def predict_upos(sentences, tokenizer, model, device):
+    """Predict one UPOS tag per word in each sentence."""
+    all_gold = []
+    all_predicted = []
+
+    model.eval()
+
+    for sentence in sentences:
+        words = [token["FORM"] for token in sentence]
+        gold = [token["UPOS"] for token in sentence]
+
+        encoding = tokenizer(
+            words,
+            is_split_into_words=True,
+            return_tensors="pt",
+            truncation=True
+        )
+
+        word_ids = encoding.word_ids(batch_index=0)
+
+        inputs = {key: value.to(device) for key, value in encoding.items()}
+
+        with torch.no_grad():
+            logits = model(**inputs).logits[0]
+
+        first_positions = {}
+        for position, word_id in enumerate(word_ids):
+            if word_id is not None and word_id not in first_positions:
+                first_positions[word_id] = position
+
+        assert len(first_positions) == len(words)
+
+        predicted = [
+            model.config.id2label[
+                logits[first_positions[i]].argmax().item()
+            ]
+            for i in range(len(words))
+        ]
+
+        all_gold.extend(gold)
+        all_predicted.extend(predicted)
+
+    return all_gold, all_predicted
